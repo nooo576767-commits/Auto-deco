@@ -1,3 +1,4 @@
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <set>
@@ -9,16 +10,21 @@ class $modify(DecorUI, EditorUI) {
     bool init(LevelEditorLayer* layer) {
         if (!EditorUI::init(layer)) return false;
 
-        auto sprite = ButtonSprite::create("DECO");
-        sprite->setScale(0.5f);
+        auto sprite = ButtonSprite::create(
+            "Deco", 30, true, "bigFont.fnt", "GJ_button_01.png", 30.f, 0.5f
+        );
+        sprite->setScale(m_copyBtn->getScaledContentSize().width / sprite->getContentSize().width);
+
         auto button = CCMenuItemSpriteExtra::create(
             sprite, this, menu_selector(DecorUI::onDecor)
         );
         auto menu = CCMenu::create();
+
         // sit just left of the Copy button
         auto world = m_copyBtn->getParent()->convertToWorldSpace(m_copyBtn->getPosition());
         auto pos = this->convertToNodeSpace(world);
-        menu->setPosition({pos.x - 45.f, pos.y});
+        menu->setPosition({pos.x - 38.f, pos.y});
+
         menu->addChild(button);
         this->addChild(menu, 10);
         return true;
@@ -34,6 +40,7 @@ class $modify(DecorUI, EditorUI) {
         std::set<std::pair<int, int>> blocks;
         for (auto obj : CCArrayExt<GameObject*>(selected)) {
             if (obj->m_objectType != GameObjectType::Solid) continue;
+
             // editor positions sit 90 units above level positions
             blocks.insert({
                 (int)std::floor(obj->getPositionX() / 30.f),
@@ -60,6 +67,7 @@ class $modify(DecorUI, EditorUI) {
             FLAlertLayer::create("Auto-Deco", "No solid block edges found.", "OK")->show();
             return;
         }
+
         m_editorLayer->createObjectsFromString(out, false, false);
     }
 };
