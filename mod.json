@@ -1,6 +1,6 @@
 {
-  "geode": "6.1.0",
-  "gd": { "android": "2.2091" },
+  "geode": "5.11.2",
+  "gd": { "android": "2.2081" },
   "id": "special.auto-deco",
   "name": "Auto-Deco",
   "version": "v1.0.0",
