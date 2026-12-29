@@ -9,14 +9,18 @@ class $modify(DecorUI, EditorUI) {
     bool init(LevelEditorLayer* layer) {
         if (!EditorUI::init(layer)) return false;
 
-        auto menu = m_undoBtn->getParent();
         auto sprite = ButtonSprite::create("DECO");
-        sprite->setScale(0.6f);
+        sprite->setScale(0.5f);
         auto button = CCMenuItemSpriteExtra::create(
             sprite, this, menu_selector(DecorUI::onDecor)
         );
+        auto menu = CCMenu::create();
+        // sit just left of the Copy button
+        auto world = m_copyBtn->getParent()->convertToWorldSpace(m_copyBtn->getPosition());
+        auto pos = this->convertToNodeSpace(world);
+        menu->setPosition({pos.x - 45.f, pos.y});
         menu->addChild(button);
-        menu->updateLayout();
+        this->addChild(menu, 10);
         return true;
     }
 
@@ -27,14 +31,14 @@ class $modify(DecorUI, EditorUI) {
             return;
         }
 
-        auto cell = [](float x, float y) {
-            return std::make_pair((int)std::floor(x / 30.f), (int)std::floor(y / 30.f));
-        };
-
         std::set<std::pair<int, int>> blocks;
         for (auto obj : CCArrayExt<GameObject*>(selected)) {
             if (obj->m_objectType != GameObjectType::Solid) continue;
-            blocks.insert(cell(obj->getPositionX(), obj->getPositionY()));
+            // editor positions sit 90 units above level positions
+            blocks.insert({
+                (int)std::floor(obj->getPositionX() / 30.f),
+                (int)std::floor((obj->getPositionY() - 90.f) / 30.f)
+            });
         }
 
         int topID = Mod::get()->getSettingValue<int64_t>("top-id");
@@ -43,7 +47,6 @@ class $modify(DecorUI, EditorUI) {
 
         std::string out;
         auto add = [&](int id, int cx, int cy) {
-            // key 24 = z layer (3 = B1)
             out += fmt::format("1,{},2,{},3,{},24,3;", id, cx * 30 + 15, cy * 30 + 15);
         };
 
