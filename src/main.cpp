@@ -263,12 +263,19 @@ class $modify(DecorUI, EditorUI) {
                     for (int j = 0; j < h; j++) solid.insert({left + i, bottom + j});
                 }
 
-                int slope = id == 1338 ? (nine ? 1747 : 1743) : (nine ? 1748 : 1744);
-                out += fmt::format(
-                    "1,{},2,{},3,{},4,{},5,{},6,{},20,{};",
-                    slope, x, y, obj->m_isFlipX ? 1 : 0, obj->m_isFlipY ? 1 : 0,
-                    obj->getRotation(), layer
-                );
+                auto slope = [&](int newID, std::string const& extra) {
+                    out += fmt::format(
+                        "1,{},2,{},3,{},4,{},5,{},6,{},20,{}{};",
+                        newID, x, y, obj->m_isFlipX ? 1 : 0, obj->m_isFlipY ? 1 : 0,
+                        obj->getRotation(), layer, extra
+                    );
+                };
+                if (nine) {
+                    slope(id, ",24,5");
+                    slope(id == 1338 ? 349 : 351, ",21,900,24,3,121,1");
+                } else {
+                    slope(id == 1338 ? 1743 : 1744, "");
+                }
             }
         }
 
@@ -297,9 +304,18 @@ class $modify(DecorUI, EditorUI) {
             auto tile = pickTile(mask, nine);
 
             if (nine) {
-                if (tile.first != 0) add(tile.first, x, y, tile.second, false, ",24,5");
+                if (tile.first == 468) {
+                    // thin line piece: push it out to the edge
+                    float dx = tile.second == 90 ? 14.25f : tile.second == 270 ? -14.25f : 0.f;
+                    float dy = tile.second == 0 ? 14.25f : tile.second == 180 ? -14.25f : 0.f;
+                    out += fmt::format(
+                        "1,468,2,{},3,{},6,{},20,{},24,5;",
+                        x * 30 + 15 + dx, y * 30 + 15 + dy, tile.second, layer
+                    );
+                } else if (tile.first != 0) {
+                    add(tile.first, x, y, tile.second, false, ",24,5");
+                }
 
-                // inner corners, where only the diagonal is empty
                 Cell const diagonals[4] = {{x - 1, y + 1}, {x + 1, y + 1}, {x + 1, y - 1}, {x - 1, y - 1}};
                 int const sides[4] = {9, 3, 6, 12};
                 for (int i = 0; i < 4; i++) {
@@ -312,10 +328,16 @@ class $modify(DecorUI, EditorUI) {
                 add(plus.first, x, y, plus.second, true, ",21,900,24,3");
 
                 if (g_glow) {
-                    if (mask & 1) add(503, x, y + 1, 0, true, ",21,900,24,1");
-                    if (mask & 2) add(503, x + 1, y, 90, true, ",21,900,24,1");
-                    if ((mask & 4) && y > 0) add(503, x, y - 1, 180, true, ",21,900,24,1");
-                    if (mask & 8) add(503, x - 1, y, 270, true, ",21,900,24,1");
+                    auto glow = [&](int dx, int dy, int rot) {
+                        out += fmt::format(
+                            "1,503,2,{},3,{},6,{},20,{},21,900,24,1,121,1;",
+                            x * 30 + 15 + dx, y * 30 + 15 + dy, rot, layer
+                        );
+                    };
+                    if (mask & 1) glow(0, 24, 0);
+                    if (mask & 2) glow(24, 0, 90);
+                    if ((mask & 4) && y > 0) glow(0, -24, 180);
+                    if (mask & 8) glow(-24, 0, 270);
                 }
                 continue;
             }
