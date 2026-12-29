@@ -182,4 +182,29 @@ class $modify(DecorUI, EditorUI) {
         int topID = Mod::get()->getSettingValue<int64_t>("top-id");
         int bottomID = Mod::get()->getSettingValue<int64_t>("bottom-id");
 
-        std::string o
+        std::string out;
+        auto add = [&](int id, int cx, int cy) {
+            out += fmt::format("1,{},2,{},3,{},24,3;", id, cx * 30 + 15, cy * 30 + 15);
+        };
+
+        for (auto [x, y] : blocks) {
+            if (x % g_spacing != 0) continue;
+            if (g_top && !blocks.count({x, y + 1})) add(topID, x, y + 1);
+            if (g_bottom && y > 0 && !blocks.count({x, y - 1})) add(bottomID, x, y - 1);
+        }
+
+        if (out.empty()) {
+            FLAlertLayer::create("Auto-Deco", "Nothing to place with these options.", "OK")->show();
+            return;
+        }
+
+        auto created = m_editorLayer->createObjectsFromString(out, true, false);
+        m_fields->last.clear();
+        if (created) {
+            for (auto obj : CCArrayExt<GameObject*>(created)) {
+                m_fields->last.push_back(obj);
+            }
+        }
+        if (preview) this->showConfirm();
+    }
+};
