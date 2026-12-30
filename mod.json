@@ -1,14 +1,35 @@
 {
-  "geode": "6.1.0",
-  "gd": { "android": "2.2091" },
-  "id": "special.auto-deco",
-  "name": "Auto-Deco",
-  "version": "v1.0.0",
-  "developer": "Special",
-  "description": "Select blocks in the editor, tap DECO.",
-  "settings": {
-    "top-id": { "type": "int", "name": "Top object ID", "default": 18, "min": 1 },
-    "bottom-id": { "type": "int", "name": "Bottom object ID", "default": 41, "min": 1 },
-    "spacing": { "type": "int", "name": "Decorate every N blocks", "default": 1, "min": 1, "max": 10 }
-  }
+    "geode": "6.1.0",
+    "gd": {
+        "android": "2.2091"
+    },
+    "id": "special.auto-deco",
+    "name": "Auto-Deco",
+    "version": "v1.0.0",
+    "developer": "Special",
+    "description": "Select blocks in the editor, tap DECO.",
+    "dependencies": {
+        "geode.node-ids": ">=v1.23.0"
+    },
+    "settings": {
+        "top-id": {
+            "type": "int",
+            "name": "Top object ID",
+            "default": 18,
+            "min": 1
+        },
+        "bottom-id": {
+            "type": "int",
+            "name": "Bottom object ID",
+            "default": 41,
+            "min": 1
+        },
+        "spacing": {
+            "type": "int",
+            "name": "Decorate every N blocks",
+            "default": 1,
+            "min": 1,
+            "max": 10
+        }
+    }
 }
